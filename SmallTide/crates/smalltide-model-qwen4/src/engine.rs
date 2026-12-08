@@ -1875,10 +1875,9 @@ impl<B: ComputeBackend> Qwen4Engine<B> {
         rng_state: &mut u64,
     ) -> Result<Vec<u32>> {
         let pos0 = self.lanes[lane].pos;
-        let m = n_draft + 1;
         let hc_h = self.cfg.hc_hidden_size();
         let vocab = self.cfg.vocab_size;
-        self.ensure_kv_pages_for(lane, pos0 + m)?;
+        self.ensure_kv_pages_for(lane, pos0 + n_draft + 1)?;
 
         let t_draft = std::time::Instant::now();
         let (drafts, q_dists) = self.mtp.as_mut().unwrap().draft_sampled_lane(
@@ -1895,6 +1894,8 @@ impl<B: ComputeBackend> Qwen4Engine<B> {
             self.compute_stream,
         )?;
         self.spec_stats.draft_ms += t_draft.elapsed().as_secs_f64() * 1000.0;
+        let n_eff = drafts.len();
+        let m = n_eff + 1;
 
         let t_ver = std::time::Instant::now();
         let mut block = Vec::with_capacity(m);
@@ -1986,7 +1987,7 @@ impl<B: ComputeBackend> Qwen4Engine<B> {
 
         let mut accepted_drafts = 0usize;
         let mut emitted = Vec::with_capacity(m);
-        for i in 0..n_draft {
+        for i in 0..n_eff {
             let mut probs = row_probs(i)?;
             let d_tok = drafts[i];
             let p_d = probs
@@ -2037,15 +2038,15 @@ impl<B: ComputeBackend> Qwen4Engine<B> {
                 break;
             }
         }
-        if accepted_drafts == n_draft {
-            let bonus_probs = row_probs(n_draft)?;
+        if accepted_drafts == n_eff {
+            let bonus_probs = row_probs(n_eff)?;
             emitted.push(sample_from_probs(&bonus_probs, rng_state));
         }
 
         let keep = 1 + accepted_drafts;
         self.dflash_al_ema = 0.85 * self.dflash_al_ema + 0.15 * (accepted_drafts as f64);
         self.spec_stats.steps += 1;
-        self.spec_stats.drafted += n_draft as u64;
+        self.spec_stats.drafted += n_eff as u64;
         self.spec_stats.accepted += accepted_drafts as u64;
 
         let t_rb = std::time::Instant::now();
@@ -2274,6 +2275,11 @@ impl<B: ComputeBackend> Qwen4Engine<B> {
     pub fn adaptive_rebalance(&mut self, max_swaps: usize) -> Result<Qwen4BulkRebalanceReport> {
         self.pager
             .adaptive_bulk_rebalance(max_swaps, 1.25, 0.85, self.copy_stream)
+    }
+
+    pub fn adaptive_decode_rebalance(&mut self, max_swaps: usize) -> Result<Qwen4BulkRebalanceReport> {
+        self.pager
+            .adaptive_decode_rebalance(max_swaps, 0.40, 1.15, 0.65, self.compute_stream)
     }
 
     pub fn is_stop_token(&self, id: u32) -> bool {

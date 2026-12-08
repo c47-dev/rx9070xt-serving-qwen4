@@ -271,10 +271,45 @@
 
 ---
 
-## Hardware Physics Summary (Final — Opt v11 P0–P4 on AMD RX 9070 XT 16 GB + 32 GB RAM, Windows 11)
-1. **Prefill (`467 → 3,861.4 tok/s`, +8.27× speedup!)**:
-   - **3,500 tok/s goal EXCEEDED across ALL THREE contexts: `3,861.4` @ 100K, `3,808.7` @ 150K, and `3,709.4` @ 200K** (204K prompt processed in 55.09s) with zero NVMe disk reads and 100% verified quality!
-2. **Decode (`22.4 → 77.1 tok/s` @ 100K, `70.8 tok/s` @ 200K, ALL 40 LAYERS RESCUED `SKIP_D2H=0`, +3.4× vs baseline!)**:
-   - Combining **P0** (GPU Mailbox + 64-CU 46 GB/s Zero-WDDM GPU-Pull + Row-Decay) + **P1** (lock-free flat handle tables + 81→3 batched rollback) + **P2** (`moe_post_hc_inject` fusion + low-VGPR HC) + **P4** (native Qwen4 `mtp_k=2`) collapsed a full 40-layer verified decode pass to **`16.5 ms`** (`13.6 ms` GPU + PCIe pull), delivering **70–83 tok/s** fully lossless 40-layer decode even at **200K context** on a 16 GB Windows consumer GPU!
+### Stage 16: Cross-Engine Benchmark vs `Niko1221/Strata` v0.1.76 (HIP RX 9070 Windows 11)
+- **Setup**: Cloned [`AmadeoMartell/rx9070-local-llm-benchmarks`](https://github.com/AmadeoMartell/rx9070-local-llm-benchmarks) and [`Niko1221/Strata`](https://github.com/Niko1221/Strata) Windows HIP `strata.exe v0.1.76` with Unsloth `Qwen4-35B-A3B-UD-Q4_K_XL` GGUF + Q8_0 MTP runtime (`--spec 3 --spec-min-p 0.5`, int8 KV, `--kv-resident 32768`), tested with the exact same seeded prompts (`bench_strata.mjs`, `temp=0.6`, `max_tokens=256`).
+- **Key Findings on Windows 11 (RX 9070 XT 16 GB + 32 GB RAM)**:
+  1. **Strata Repo 512K Default**: 512K host KV + Windows 4 GiB safety headroom evicted `6 GiB` of experts out of RAM (causing **905 GB of GGUF file reads** across 3 prompts): `865–875 tok/s` Prefill, `51.6–53.2 tok/s` Decode.
+  2. **Strata 262K Tuned (`STRATA_RESIDENT_HEADROOM_GIB=1`, 100% RAM resident, 0 file reads)**:
+     - **100K**: `869.3 tok/s` Prefill (`117.0s` TTFT) | **`78.59 tok/s`** Decode (`96.0%` GPU hit rate)
+     - **150K**: `860.7 tok/s` Prefill (`178.1s` TTFT) | **`76.55 tok/s`** Decode (`94.6%` GPU hit rate)
+     - **200K**: `864.0 tok/s` Prefill (`237.0s` TTFT) | **`77.84 tok/s`** Decode (`94.8%` GPU hit rate)
+  3. **Forensic Root Cause of Strata's 5× Windows Prefill Collapse (`4,304` Linux → `864` Windows)**:
+     - `STRATA_PREFILL_TIMING=1` revealed two Windows-only cliffs: (a) `STRATA_HIP_WMMA` defaults OFF on Windows (`qsa attn = 5,993 ms / 10K`), and (b) Windows WDDM refuses monolithic 14.13 GiB `hipHostAlloc` (`pinned 0.00 GiB`), forcing `VirtualLock` pageable bounce staging (`wait copy = 2,205 ms / 10K` even with `STRATA_HIP_WMMA=1`, capping 10K prefill at `1,907.8 tok/s`).
+  4. **What Strata Did Better on Decode**: Strata kept 150K–200K decode flat at `76.6–78.6 tok/s` via aggressive VRAM↔RAM hot-swap exchange (`95%` GPU hit rate), confidence-gated MTP (`--spec-min-p`), and HIP Graph capture.
+
+---
+
+### Stage 17: Code Opt v12 — Strata-Inspired Decode Upgrades — **NEW CHAMPION (`3,904.7 Prefill / 89.02 Decode @ 100K`, `3,803.4 / 89.32 @ 150K`, `3,690.1 / 89.20 @ 200K`)**
+Ported the highest-ROI decode mechanisms discovered in the Strata cross-engine audit directly into our SmallTide RDNA 4 engine (`pager.rs`, `mtp.rs`, `engine.rs`, `qwen4_server.rs`):
+1. **Dedicated Decode-Only EMA Heat + Zero-Stall Batched 64-CU GPU-Pull Hot-Swap (`pager.rs::adaptive_decode_rebalance`)**:
+   - **Root Bug Fixed**: Previously, 100K–200K prefill dumped `+1,600,000` heat onto prompt-archive experts, completely drowning out active decode-topic experts (`+1..+10` heat) so `adaptive_bulk_rebalance` barely swapped any decode experts — and ran only every 64 steps with 2 synchronous WDDM stalls + `to_vec()` heap copies per single swap.
+   - **Fix**: Added isolated `decode_heat` (unpolluted by prefill), batched D2H + single-launch 64-CU `rescue_pull_slabs` H2D (`47 GB/s`) + single-sync packed slot-table upload, plus zero-GPU-cost Tier-1b Pageable → Tier-1a Pinned RAM promotion, running every `16` decode steps (`48` swaps/cycle).
+2. **Bit-Exact MTP Dead-Work Elimination (`mtp.rs::forward_mtp_rows`)**:
+   - Discovered that during KV-sync calls (`compute_logits_last == false` in `on_target_chunk` and `finalize_after_verify`), callers only need MTP's KV cache + indexer updated (`qsa_prep` + `qsa_indexer`) and immediately discard `sc.hyper`. Returning right after `qsa_indexer` is **100% bit-for-bit identical**, skipping QSA attention + `o_proj` + Shared MLP + 256-expert NVFP4 MoE on every accepted decode step and every prefill chunk.
+3. **MTP `qwen4_moe_post_hc_inject` Fusion + Confidence-Gated Early-Stop MTP (`SMALLTIDE_MTP_MIN_P`)**:
+   - Fused MTP's `moe_decode_post` / `moe_post_rows` + `shared_gate_add` + `hc_inject` into `qwen4_moe_post_hc_inject` (-8 launches/step) and added optional `SMALLTIDE_MTP_MIN_P` cumulative probability early-stop in `draft_sampled_lane`.
+4. **Recovered VRAM Headroom (`EXPERT_VRAM_MB: 5000 → 5500 MiB`, `2,892 → 3,187` GPU Experts) + Throttled Stats JSON**:
+   - Reclaimed VRAM freed by Opt v8 scratch aliasing (`-1.14 GiB`) and Native MTP vs DFlash2 (`-0.5 GiB`) right below the `6200 MiB` (`12.5 GiB`) Windows WDDM GDDR6 paging cliff (`usage=12.24 / 13.43 GiB`, `0` pressure shrinks, `0` WDDM paging).
+- **Final Verified Opt v12 Results (`.env.qwen4.opt`, `SKIP_D2H=0` ALL 40 LAYERS RESCUED, `MTP_K=2`, `EXPERT_VRAM_MB=5500`, `REBALANCE=48/16`, `disk_reads=0`, `benchmark_opt_v12_final.json`)**:
+  | Context | PromptTok | TTFT (s) | Prefill (tok/s) | Decode (tok/s) | vs Stock Prefill | vs Opt v11 Decode | vs Strata Win11 | Disk Reads | Skip % | Quality |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+  | **10K** | 10,230 | **2.90** | **3,525.6** | **82.34** | **7.55×** | — | **4.38× P / +23% D** | **0** | **3.40%** | **100% Crisp** |
+  | **100K** | 101,898 | **26.10** | **3,904.7** | **89.02** | **8.36×** | **+15.5%** | **4.49× P / +13.3% D** | **0** | **2.65%** | **100% Crisp** |
+  | **150K** | 153,213 | **40.28** | **3,803.4** | **89.32** | **8.14×** | **+20.8%–42.8%** | **4.42× P / +16.7% D** | **0** | **2.88%** | **100% Crisp** |
+  | **200K** | 204,328 | **55.37** | **3,690.1** | **89.20** | **7.90×** | **+26.0%** | **4.27× P / +14.6% D** | **0** | **3.14%** | **100% Crisp** |
+
+---
+
+## Hardware Physics Summary (Final — Opt v12 on AMD RX 9070 XT 16 GB + 32 GB RAM, Windows 11)
+1. **Prefill (`467 → 3,904.7 tok/s`, +8.36× speedup, 4.3×–4.5× faster than Strata on Windows 11)**:
+   - Sustained **`3,904.7` @ 100K (`26.10s`), `3,803.4` @ 150K (`40.28s`), and `3,690.1` @ 200K (`55.37s`)** with zero NVMe disk reads and 100% verified quality.
+2. **Decode (`22.4 → 89.0–89.3 tok/s` FLAT across 100K, 150K, AND 200K, +3.98× vs baseline, beating Strata Windows by +13%–17% and matching Strata Linux 88 tok/s @ 210K!)**:
+   - Combining **P0–P4** + **Opt v12** (decode-only EMA heat + 64-CU GPU-Pull batched hot-swap + bit-exact MTP KV-sync dead-work skip + MTP MoE/HC fusion + 3,187 GPU-resident experts) holds 40-layer verify latency at **`16.8 ms` even at 204K context** with zero context-length decode degradation (`89.02 → 89.32 → 89.20 tok/s`).
 
 

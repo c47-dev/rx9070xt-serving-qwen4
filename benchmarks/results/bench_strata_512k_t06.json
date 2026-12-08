@@ -1,0 +1,84 @@
+{
+  "model": "qwen4-35b-a3b-ud-q4_k_xl",
+  "temp": 0.6,
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 16000,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 25.47,
+      "prefill_tok_s": 628.2,
+      "decode_tok_s": 45.08,
+      "total_s": 31.13,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 16000,
+        "prompt_ms": 25382.1,
+        "prompt_per_token_ms": 1.586,
+        "prompt_per_second": 630.4,
+        "predicted_n": 256,
+        "predicted_ms": 5699.5,
+        "predicted_per_token_ms": 22.264,
+        "predicted_per_second": 44.9,
+        "draft_n": 203,
+        "draft_n_accepted": 123
+      },
+      "preview": "Mixture-of-Experts architectures have become a compelling approach for deploying large-scale language models on consumer-grade hardware, and their synergy with hybrid linear and sparse attention mechanisms is central to unlocking practical throughput. The key insight lies in how these two design choices complement each other to address the twin bottlenecks of memory bandwidth and compute utilization that plague inference on GPUs with limited VRAM.\n\nIn a standard dense transformer, every token pa"
+    },
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 162250,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 185.38,
+      "prefill_tok_s": 875.2,
+      "decode_tok_s": 53.19,
+      "total_s": 190.17,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 162250,
+        "prompt_ms": 185226.1,
+        "prompt_per_token_ms": 1.142,
+        "prompt_per_second": 876,
+        "predicted_n": 256,
+        "predicted_ms": 4820.5,
+        "predicted_per_token_ms": 18.83,
+        "predicted_per_second": 53.1,
+        "draft_n": 213,
+        "draft_n_accepted": 100
+      },
+      "preview": "Mixture-of-Experts architectures paired with hybrid attention mechanisms represent a convergence of sparse computation and efficient sequence modeling that enables practical deployment on consumer-grade hardware. The core insight is that not all tokens require the same computational budget, and by routing inputs through specialized expert subnetworks while selectively attending to relevant context, these models can maintain quality while dramatically reducing active parameter counts during infer"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 243932,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 282.04,
+      "prefill_tok_s": 864.9,
+      "decode_tok_s": 51.62,
+      "total_s": 286.98,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 243932,
+        "prompt_ms": 281832.4,
+        "prompt_per_token_ms": 1.155,
+        "prompt_per_second": 865.5,
+        "predicted_n": 256,
+        "predicted_ms": 4965.2,
+        "predicted_per_token_ms": 19.395,
+        "predicted_per_second": 51.6,
+        "draft_n": 204,
+        "draft_n_accepted": 111
+      },
+      "preview": "Mixture-of-Experts architectures achieve high throughput on consumer GPUs through a careful interplay between sparse expert routing and hybrid attention mechanisms that balance expressiveness with memory efficiency.\n\nThe core advantage of MoE models lies in their ability to activate only a subset of parameters per token. When a router dispatches tokens to specialized expert networks, the active parameter count remains small relative to total model capacity, which means each forward pass touches "
+    }
+  ]
+}

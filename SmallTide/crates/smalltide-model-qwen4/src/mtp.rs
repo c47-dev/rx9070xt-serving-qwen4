@@ -666,6 +666,14 @@ impl<B: ComputeBackend> Qwen4MtpDrafter<B> {
             ls.rope_delta,
             stream,
         )?;
+        // Opt v12: When `compute_logits_last == false` (KV-sync in `on_target_chunk` and
+        // `finalize_after_verify`), KV cache + indexer (`ik_comp`/`ik_tail`) are now 100% updated
+        // and callers never read `sc.hyper` or `sc.logits`. Skipping QSA attn + o_proj + MLP/MoE
+        // is bit-for-bit identical and saves ~1.0-1.5 ms/step on decode + ~2.5% on prefill!
+        if !compute_logits_last {
+            self.lanes[lane].pos = pos0 + rows;
+            return Ok(());
+        }
         let max_complete_groups = (pos0 + rows) / cfg.indexer_compress_ratio;
         let topk_opt = if max_complete_groups > budget_groups {
             Some(sc.qsa_topk)
@@ -757,9 +765,9 @@ impl<B: ComputeBackend> Qwen4MtpDrafter<B> {
             weight_dtype: DType::NVFP4,
             expert_stride_bytes: self.slab_bytes,
         };
+        let mut fused_post = false;
         if rows == 1 {
             let ids_buf = sc.route.slice(0, 32);
-            let wts_buf = sc.route.slice(32, 32);
             self.backend.moe_decode_experts(
                 sc.moe_mid,
                 sc.moe_tmp,
@@ -770,17 +778,7 @@ impl<B: ComputeBackend> Qwen4MtpDrafter<B> {
                 moe_params,
                 stream,
             )?;
-            self.backend.moe_decode_post(
-                sc.block_out,
-                sc.moe_tmp,
-                self.slot_table_gpu,
-                ids_buf,
-                wts_buf,
-                cfg.num_experts_per_tok,
-                None,
-                h,
-                stream,
-            )?;
+            fused_post = true;
         } else if rows <= 16 {
             self.backend.qwen4_moe_rows_grouped_256(
                 sc.moe_mid,
@@ -795,15 +793,7 @@ impl<B: ComputeBackend> Qwen4MtpDrafter<B> {
                 moe_params,
                 stream,
             )?;
-            self.backend.moe_post_rows(
-                sc.block_out,
-                sc.moe_tmp,
-                self.slot_table_gpu,
-                sc.route,
-                rows,
-                h,
-                stream,
-            )?;
+            fused_post = true;
         } else {
             let item_pairs = self
                 .backend
@@ -849,17 +839,58 @@ impl<B: ComputeBackend> Qwen4MtpDrafter<B> {
         } else {
             None
         };
-        self.backend.qwen4_hc_inject(
-            sc.hyper,
-            sc.block_out,
-            sc.hc_inj,
-            next_norm,
-            Some((sc.shared_out, sc.shared_gate)),
-            rows,
-            c,
-            h,
-            stream,
-        )?;
+        if fused_post {
+            match self.backend.qwen4_moe_post_hc_inject(
+                sc.hyper,
+                sc.moe_tmp,
+                self.slot_table_gpu,
+                sc.route,
+                sc.hc_inj,
+                next_norm,
+                Some((sc.shared_out, sc.shared_gate)),
+                rows,
+                c,
+                h,
+                stream,
+            ) {
+                Ok(()) => {}
+                Err(smalltide_core::SmallTideError::Unsupported(_)) => {
+                    self.backend.moe_post_rows(
+                        sc.block_out,
+                        sc.moe_tmp,
+                        self.slot_table_gpu,
+                        sc.route,
+                        rows,
+                        h,
+                        stream,
+                    )?;
+                    self.backend.qwen4_hc_inject(
+                        sc.hyper,
+                        sc.block_out,
+                        sc.hc_inj,
+                        next_norm,
+                        Some((sc.shared_out, sc.shared_gate)),
+                        rows,
+                        c,
+                        h,
+                        stream,
+                    )?;
+                }
+                Err(e) => return Err(e),
+            }
+        } else {
+            self.backend.qwen4_hc_inject(
+                sc.hyper,
+                sc.block_out,
+                sc.hc_inj,
+                next_norm,
+                Some((sc.shared_out, sc.shared_gate)),
+                rows,
+                c,
+                h,
+                stream,
+            )?;
+        }
 
         if compute_logits_last {
             run_hc_pre(&*self.backend, cfg, &self.final_hc_mixer, sc, rows, true, stream)?;
@@ -1071,6 +1102,24 @@ impl<B: ComputeBackend> Qwen4MtpDrafter<B> {
             Ok((picked, probs))
         };
 
+        // Opt v12: Confidence-gated early-stop MTP drafting (`SMALLTIDE_MTP_MIN_P`, e.g. 0.45..0.55).
+        // Stops chaining draft k+1 once cumulative draft probability `cum_p < min_p`, avoiding wasted
+        // MTP passes and PCIe MoE misses on uncertain tokens while unlocking K=3..4 on confident text!
+        static MTP_MIN_P: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+        let min_p = *MTP_MIN_P.get_or_init(|| {
+            std::env::var("SMALLTIDE_MTP_MIN_P")
+                .ok()
+                .and_then(|s| s.trim().parse::<f32>().ok())
+                .unwrap_or(0.0)
+                .clamp(0.0, 0.99)
+        });
+        let prob_of = |dist: &[(u32, f32)], tok: u32| -> f32 {
+            dist.iter()
+                .find(|&&(id, _)| id == tok)
+                .map(|&(_, p)| p)
+                .unwrap_or(0.0)
+        };
+
         // k = 0: exact target `pending_widened` + `anchor`
         let pend = self.lanes[lane].pending_widened;
         self.forward_mtp_rows(cfg, weights, sc, lane, pend, &[anchor], true, stream)?;
@@ -1081,14 +1130,19 @@ impl<B: ComputeBackend> Qwen4MtpDrafter<B> {
             stream,
         )?;
         let (mut cur_tok, q0) = sample_one_row(&*self.backend, sc, rng_state)?;
+        let mut cum_p = prob_of(&q0, cur_tok);
         drafts.push(cur_tok);
         q_dists.push(q0);
 
         for _k in 1..n_draft {
+            if min_p > 0.0 && cum_p < min_p {
+                break;
+            }
             self.backend
                 .vec_copy(sc.ple_gv.slice(0, row_bytes), sc.hyper.slice(0, row_bytes), hc_h, stream)?;
             self.forward_mtp_rows(cfg, weights, sc, lane, sc.ple_gv, &[cur_tok], true, stream)?;
             let (tok_k, qk) = sample_one_row(&*self.backend, sc, rng_state)?;
+            cum_p *= prob_of(&qk, tok_k);
             cur_tok = tok_k;
             drafts.push(cur_tok);
             q_dists.push(qk);

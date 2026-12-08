@@ -217,6 +217,9 @@ pub struct Qwen4TidePager<B: ComputeBackend> {
     tier_map: Vec<Vec<ExpertTier>>,
     /// Exponential moving average heat score per `(layer, expert)` for TideLM adaptive loading.
     heat: Vec<Vec<f32>>,
+    /// Dedicated decode-only EMA heat score per `(layer, expert)` (unpolluted by 100K-200K prefill heat!)
+    /// so adaptive VRAM<->RAM exchange immediately promotes active decode-topic experts.
+    decode_heat: Vec<Vec<f32>>,
     /// Persistent routing prior accumulator (saved to `<model_dir>/tide_priors.json`).
     priors_path: Option<PathBuf>,
     pub priors_update: bool,
@@ -799,6 +802,7 @@ impl<B: ComputeBackend> Qwen4TidePager<B> {
             ram_slot_owner,
             tier_map,
             heat,
+            decode_heat: vec![vec![0.0f32; num_experts]; num_layers],
             priors_path,
             priors_update: pager_cfg.priors_update,
             priors_tokens,
@@ -1182,6 +1186,7 @@ impl<B: ComputeBackend> Qwen4TidePager<B> {
                     continue;
                 }
                 self.heat[layer][e] += wt;
+                self.decode_heat[layer][e] += wt;
                 if self.priors_update {
                     self.priors_weights[layer][e] += wt as f64;
                 }
@@ -1285,6 +1290,7 @@ impl<B: ComputeBackend> Qwen4TidePager<B> {
                 continue;
             }
             self.heat[layer][e] += 1.0;
+            self.decode_heat[layer][e] += 1.0;
             if self.slot_tables_host[layer][e] != MISSING_SLOT {
                 self.stats.vram_hits += 1;
             } else if !misses.contains(&e) {
@@ -2097,6 +2103,7 @@ impl<B: ComputeBackend> Qwen4TidePager<B> {
                         continue;
                     }
                     self.heat[layer][e] += wt;
+                    self.decode_heat[layer][e] += wt;
                     if self.priors_update {
                         self.priors_weights[layer][e] += wt as f64;
                     }
@@ -2732,6 +2739,304 @@ impl<B: ComputeBackend> Qwen4TidePager<B> {
         // Decay heat for next window.
         if decay < 1.0 {
             for row in &mut self.heat {
+                for h in row.iter_mut() {
+                    *h *= decay;
+                }
+            }
+        }
+        self.stats.bulk_promotions += rep.promoted as u64;
+        self.maybe_save_priors(128);
+        rep.elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        Ok(rep)
+    }
+
+    /// Zero-alloc copy from `dma_pinned[dma_idx]` into Tier-1 RAM slot `rslot`.
+    fn write_ram_slot_from_dma_pinned(&mut self, rslot: usize, dma_idx: usize) -> Result<()> {
+        let sb = self.slab_bytes;
+        let src_ptr = unsafe {
+            self.backend
+                .pinned_as_mut_slice(self.dma_pinned)?
+                .as_ptr()
+                .add(dma_idx * sb)
+        };
+        if let Some((pb, si)) = self.pinned_ram_loc(rslot) {
+            unsafe {
+                let dst = self.backend.pinned_as_mut_slice(pb)?;
+                std::ptr::copy_nonoverlapping(src_ptr, dst.as_mut_ptr().add(si * sb), sb);
+            }
+        } else {
+            let pi = rslot - self.ram_pinned_cap;
+            let (ci, si) = self
+                .pageable_ram_loc(pi)
+                .expect("pageable ram slot out of range");
+            let dst = &mut self.ram_pageable_chunks[ci].0[si * sb..(si + 1) * sb];
+            unsafe {
+                std::ptr::copy_nonoverlapping(src_ptr, dst.as_mut_ptr(), sb);
+            }
+        }
+        Ok(())
+    }
+
+    /// Opt v12: Strata-inspired fast batched zero-stall Adaptive VRAM<->RAM Hot-Swap Exchange.
+    ///
+    /// Uses dedicated `decode_heat` (unpolluted by 100K-200K prefill heat) to immediately promote
+    /// active decode-topic experts from Tier-1 RAM into VRAM, replacing VRAM slots with zero/lowest
+    /// current decode heat. Executes swaps in batched D2H + single-launch 64-CU GPU-Pull (`47 GB/s`)
+    /// + single-sync dirty slot-table upload, and promotes hot Tier-1b pageable experts into Tier-1a
+    /// GPU-mapped pinned RAM.
+    pub fn adaptive_decode_rebalance(
+        &mut self,
+        max_swaps: usize,
+        min_heat: f32,
+        min_heat_ratio: f32,
+        decay: f32,
+        stream: Stream,
+    ) -> Result<Qwen4BulkRebalanceReport> {
+        let mut rep = Qwen4BulkRebalanceReport::default();
+        if self.all_resident || max_swaps == 0 {
+            return Ok(rep);
+        }
+        self.flush_mailbox_dirty(stream)?;
+        let t0 = Instant::now();
+        let sb = self.slab_bytes;
+
+        // 1. Collect coldest VRAM slots ranked by `(decode_heat, global_prior)` ascending.
+        let mut res_list: Vec<(f32, f64, usize, usize, usize)> = Vec::with_capacity(self.vram_cap);
+        for (slot, owner) in self.vram_slot_owner.iter().enumerate() {
+            if let Some((l, e)) = *owner {
+                res_list.push((self.decode_heat[l][e], self.priors_weights[l][e], slot, l, e));
+            }
+        }
+        // 2. Collect hottest non-resident Tier-1 RAM experts with `decode_heat >= min_heat`.
+        let mut hot_ram: Vec<(f32, usize, usize, usize)> = Vec::new();
+        for l in 0..self.num_layers {
+            for e in 0..self.num_experts {
+                let h = self.decode_heat[l][e];
+                if h >= min_heat {
+                    if let ExpertTier::RamWarm(rslot) = self.tier_map[l][e] {
+                        hot_ram.push((h, rslot, l, e));
+                    }
+                }
+            }
+        }
+        if !res_list.is_empty() && !hot_ram.is_empty() {
+            res_list.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+            hot_ram.sort_by(|a, b| b.0.total_cmp(&a.0));
+
+            let limit = max_swaps.min(res_list.len()).min(hot_ram.len());
+            let mut swaps: Vec<(usize, usize, usize, usize, usize, usize)> = Vec::with_capacity(limit);
+            for i in 0..limit {
+                let (ev_heat, _, vslot, ev_l, ev_e) = res_list[i];
+                let (in_heat, rslot, in_l, in_e) = hot_ram[i];
+                if in_heat <= ev_heat * min_heat_ratio {
+                    break;
+                }
+                swaps.push((vslot, ev_l, ev_e, rslot, in_l, in_e));
+            }
+
+            if !swaps.is_empty() {
+                let mut dirty_layers = vec![false; self.num_layers];
+                let batch_cap = self
+                    .dma_pinned_slots
+                    .min(QWEN4_MB_COPY_MAX_SLABS)
+                    .min(QWEN4_MB_STAGE_SLOTS)
+                    .max(1);
+                let use_gpu_pull = self.mb_gpu_pull_enabled
+                    && self.mb_copy_hdr.is_some()
+                    && self.mb_stage.is_some();
+
+                for chunk in swaps.chunks(batch_cap) {
+                    // Step A: Batch-copy evicted VRAM slabs -> `dma_pinned[0..chunk.len()]` (1 sync!).
+                    for (idx, &(vslot, _, _, _, _, _)) in chunk.iter().enumerate() {
+                        self.backend.memcpy_d2h_async(
+                            self.dma_pinned,
+                            idx * sb,
+                            self.expert_pool,
+                            vslot * sb,
+                            sb,
+                            stream,
+                        )?;
+                    }
+                    self.backend.sync_stream(stream)?;
+
+                    // Step B: Pull all incoming RAM slabs -> VRAM `vslot`s (1 single 64-CU GPU-Pull or batched H2D!).
+                    if use_gpu_pull {
+                        let (cdev, chost) = self.mb_copy_hdr.unwrap();
+                        let (_, stage_pinned, stage_base_addr) = self.mb_stage.unwrap();
+                        let mut copy_ops: Vec<(u64, u32)> = Vec::with_capacity(chunk.len());
+                        let mut stage_used = 0usize;
+                        for &(vslot, _, _, rslot, _, _) in chunk {
+                            if let Some(src_addr) = self.pinned_ram_gpu_addr(rslot) {
+                                copy_ops.push((src_addr, vslot as u32));
+                            } else {
+                                let pi = rslot - self.ram_pinned_cap;
+                                let (ci, si) = self
+                                    .pageable_ram_loc(pi)
+                                    .expect("pageable ram slot out of range");
+                                let src = &self.ram_pageable_chunks[ci].0[si * sb..(si + 1) * sb];
+                                unsafe {
+                                    let dst = self.backend.pinned_as_mut_slice(stage_pinned)?;
+                                    std::ptr::copy_nonoverlapping(
+                                        src.as_ptr(),
+                                        dst.as_mut_ptr().add(stage_used * sb),
+                                        sb,
+                                    );
+                                }
+                                copy_ops.push((
+                                    stage_base_addr + (stage_used * sb) as u64,
+                                    vslot as u32,
+                                ));
+                                stage_used += 1;
+                            }
+                        }
+                        unsafe {
+                            let csl = self.backend.pinned_as_mut_slice(chost)?;
+                            let cp = csl.as_mut_ptr() as *mut u32;
+                            for (i, &(src_addr, dst_slot)) in copy_ops.iter().enumerate() {
+                                std::ptr::write_volatile(cp.add(2 + 4 * i), src_addr as u32);
+                                std::ptr::write_volatile(cp.add(3 + 4 * i), (src_addr >> 32) as u32);
+                                std::ptr::write_volatile(cp.add(4 + 4 * i), dst_slot);
+                                std::ptr::write_volatile(cp.add(5 + 4 * i), 0u32);
+                            }
+                            store_signal_u32(cp, copy_ops.len() as u32);
+                        }
+                        self.backend.rescue_pull_slabs(
+                            self.expert_pool,
+                            cdev.slice(0, QWEN4_MB_COPY_STRIDE * 4),
+                            sb,
+                            stream,
+                        )?;
+                        self.backend.sync_stream(stream)?;
+                    } else {
+                        for &(vslot, _, _, rslot, _, _) in chunk {
+                            let mut dma_used = chunk.len();
+                            if self.pinned_ram_loc(rslot).is_some() {
+                                self.dma_ram_slot_to_vram(rslot, vslot * sb, &mut dma_used, stream)?;
+                            } else {
+                                let pi = rslot - self.ram_pinned_cap;
+                                let (ci, si) = self
+                                    .pageable_ram_loc(pi)
+                                    .expect("pageable ram slot out of range");
+                                let tmp = self.ram_pageable_chunks[ci].0[si * sb..(si + 1) * sb].to_vec();
+                                let use_slot = if dma_used < self.dma_pinned_slots { dma_used } else { 0 };
+                                unsafe {
+                                    let dst = self.backend.pinned_as_mut_slice(self.dma_pinned)?;
+                                    dst[use_slot * sb..(use_slot + 1) * sb].copy_from_slice(&tmp);
+                                }
+                                self.backend.memcpy_h2d_async(
+                                    self.expert_pool,
+                                    vslot * sb,
+                                    self.dma_pinned,
+                                    use_slot * sb,
+                                    sb,
+                                    stream,
+                                )?;
+                                self.backend.sync_stream(stream)?;
+                            }
+                        }
+                        self.backend.sync_stream(stream)?;
+                    }
+
+                    // Step C: Write all evicted slabs from `dma_pinned[0..k]` directly into their `rslot`s & update maps!
+                    for (idx, &(vslot, ev_l, ev_e, rslot, in_l, in_e)) in chunk.iter().enumerate() {
+                        self.write_ram_slot_from_dma_pinned(rslot, idx)?;
+                        self.ram_slot_owner[rslot] = Some((ev_l, ev_e));
+                        self.tier_map[ev_l][ev_e] = ExpertTier::RamWarm(rslot);
+                        self.slot_tables_host[ev_l][ev_e] = MISSING_SLOT;
+                        self.slot_tables_host[in_l][in_e] = vslot as u32;
+                        self.vram_slot_owner[vslot] = Some((in_l, in_e));
+                        self.tier_map[in_l][in_e] = ExpertTier::VramResident(vslot as u32);
+                        self.events.push(in_l, in_e, EV_ADAPT, 0.0, Some((ev_l, ev_e)));
+                        dirty_layers[ev_l] = true;
+                        dirty_layers[in_l] = true;
+                        rep.from_ram += 1;
+                        rep.promoted += 1;
+                    }
+                }
+
+                // Step D: Single-sync upload of all dirty GPU slot tables (packed into `dma_pinned`!).
+                let row_bytes = self.num_experts * 4;
+                let mut uploaded = 0usize;
+                for (l, &dirty) in dirty_layers.iter().enumerate() {
+                    if dirty {
+                        let off = uploaded * row_bytes;
+                        unsafe {
+                            let dst = self.backend.pinned_as_mut_slice(self.dma_pinned)?;
+                            let src = std::slice::from_raw_parts(
+                                self.slot_tables_host[l].as_ptr() as *const u8,
+                                row_bytes,
+                            );
+                            dst[off..off + row_bytes].copy_from_slice(src);
+                        }
+                        self.backend.memcpy_h2d_async(
+                            self.slot_tables_gpu[l],
+                            0,
+                            self.dma_pinned,
+                            off,
+                            row_bytes,
+                            stream,
+                        )?;
+                        uploaded += 1;
+                    }
+                }
+                if uploaded > 0 {
+                    self.backend.sync_stream(stream)?;
+                }
+            }
+        }
+
+        // 3. Zero-GPU-cost Tier-1b Pageable -> Tier-1a Pinned RAM promotion for hot decode experts
+        //    still in pageable RAM so subsequent misses hit 47 GB/s zero-copy GPU-Pull!
+        if self.ram_pinned_cap > 0 && self.ram_pageable_cap > 0 {
+            let mut cold_pin: Vec<(f32, f64, usize, usize, usize)> = Vec::new();
+            for rslot in 0..self.ram_pinned_cap {
+                if let Some((l, e)) = self.ram_slot_owner[rslot] {
+                    if self.decode_heat[l][e] < min_heat * 0.5 {
+                        cold_pin.push((self.decode_heat[l][e], self.priors_weights[l][e], rslot, l, e));
+                    }
+                }
+            }
+            let mut hot_page: Vec<(f32, usize, usize, usize)> = Vec::new();
+            for rslot in self.ram_pinned_cap..(self.ram_pinned_cap + self.ram_pageable_cap) {
+                if let Some((l, e)) = self.ram_slot_owner[rslot] {
+                    if self.decode_heat[l][e] >= min_heat {
+                        hot_page.push((self.decode_heat[l][e], rslot, l, e));
+                    }
+                }
+            }
+            if !cold_pin.is_empty() && !hot_page.is_empty() {
+                cold_pin.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+                hot_page.sort_by(|a, b| b.0.total_cmp(&a.0));
+                let n_ram_swaps = max_swaps.min(cold_pin.len()).min(hot_page.len()).min(16);
+                for i in 0..n_ram_swaps {
+                    let (_, _, p_rslot, pl, pe) = cold_pin[i];
+                    let (_, g_rslot, gl, ge) = hot_page[i];
+                    if let Some((pb, psi)) = self.pinned_ram_loc(p_rslot) {
+                        let pi = g_rslot - self.ram_pinned_cap;
+                        if let Some((ci, gsi)) = self.pageable_ram_loc(pi) {
+                            unsafe {
+                                let scratch = self.backend.pinned_as_mut_slice(self.dma_pinned)?;
+                                let pin_sl = self.backend.pinned_as_mut_slice(pb)?;
+                                let pin_ptr = pin_sl.as_mut_ptr().add(psi * sb);
+                                let page_ptr = self.ram_pageable_chunks[ci].0.as_mut_ptr().add(gsi * sb);
+                                let tmp_ptr = scratch.as_mut_ptr();
+                                std::ptr::copy_nonoverlapping(pin_ptr, tmp_ptr, sb);
+                                std::ptr::copy_nonoverlapping(page_ptr, pin_ptr, sb);
+                                std::ptr::copy_nonoverlapping(tmp_ptr, page_ptr, sb);
+                            }
+                            self.ram_slot_owner[p_rslot] = Some((gl, ge));
+                            self.ram_slot_owner[g_rslot] = Some((pl, pe));
+                            self.tier_map[gl][ge] = ExpertTier::RamWarm(p_rslot);
+                            self.tier_map[pl][pe] = ExpertTier::RamWarm(g_rslot);
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. Fast EMA decay on `decode_heat` so residency tracks the active generation topic cleanly.
+        if decay < 1.0 {
+            for row in &mut self.decode_heat {
                 for h in row.iter_mut() {
                     *h *= decay;
                 }

@@ -1,0 +1,110 @@
+{
+  "model": "qwen4-35b-a3b-ud-q4_k_xl",
+  "temp": 0.6,
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10044,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 12.47,
+      "prefill_tok_s": 805.4,
+      "decode_tok_s": 66.92,
+      "total_s": 16.28,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 10044,
+        "prompt_ms": 12435.4,
+        "prompt_per_token_ms": 1.238,
+        "prompt_per_second": 807.7,
+        "predicted_n": 256,
+        "predicted_ms": 3832.8,
+        "predicted_per_token_ms": 14.972,
+        "predicted_per_second": 66.8,
+        "draft_n": 204,
+        "draft_n_accepted": 118
+      },
+      "preview": "Mixture-of-Experts architectures have become a practical pathway to high-throughput inference on consumer-grade GPUs by fundamentally rethinking how compute resources are allocated per token. The core idea is deceptively simple: rather than routing every input through the full parameter space of a dense model, a gating network selects a small subset of expert sub-networks for each token, dramatically reducing the active computation per forward pass while preserving representational capacity acro"
+    },
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101707,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 117,
+      "prefill_tok_s": 869.3,
+      "decode_tok_s": 78.59,
+      "total_s": 120.24,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 101707,
+        "prompt_ms": 116927.7,
+        "prompt_per_token_ms": 1.15,
+        "prompt_per_second": 869.8,
+        "predicted_n": 256,
+        "predicted_ms": 3261.7,
+        "predicted_per_token_ms": 12.741,
+        "predicted_per_second": 78.5,
+        "draft_n": 211,
+        "draft_n_accepted": 107
+      },
+      "preview": "Mixture-of-Experts architectures have become a compelling choice for deployment on consumer-grade GPUs because they exploit a fundamental asymmetry in how transformer computation scales. By routing each token through only a small subset of expert feed-forward networks rather than activating all parameters simultaneously, MoE models achieve the representational capacity of a much larger dense network while keeping per-token compute costs closer to those of a far smaller model. On consumer GPUs wi"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153274,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 178.09,
+      "prefill_tok_s": 860.7,
+      "decode_tok_s": 76.55,
+      "total_s": 181.42,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 153274,
+        "prompt_ms": 177996.5,
+        "prompt_per_token_ms": 1.161,
+        "prompt_per_second": 861.1,
+        "predicted_n": 256,
+        "predicted_ms": 3347,
+        "predicted_per_token_ms": 13.074,
+        "predicted_per_second": 76.5,
+        "draft_n": 215,
+        "draft_n_accepted": 114
+      },
+      "preview": "Mixture-of-Experts architectures paired with hybrid linear and sparse attention mechanisms have emerged as a practical pathway to high-throughput inference on consumer-grade GPUs, where memory bandwidth and compute capacity are tightly constrained relative to datacenter hardware. The core insight is architectural: by decoupling expert activation from full-model execution, MoE layers ensure that only a small fraction of total parameters participate in any given forward pass, dramatically reducing"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204764,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 237.01,
+      "prefill_tok_s": 864,
+      "decode_tok_s": 77.84,
+      "total_s": 240.28,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 204764,
+        "prompt_ms": 236886.2,
+        "prompt_per_token_ms": 1.157,
+        "prompt_per_second": 864.4,
+        "predicted_n": 256,
+        "predicted_ms": 3293.2,
+        "predicted_per_token_ms": 12.864,
+        "predicted_per_second": 77.7,
+        "draft_n": 200,
+        "draft_n_accepted": 122
+      },
+      "preview": "# Mixture-of-Experts with Hybrid Attention on Consumer GPUs\n\nMixture-of-Experts (MoE) architectures paired with hybrid attention mechanisms represent a convergence of two complementary strategies for maximizing throughput within the constrained memory bandwidth and VRAM budgets of consumer-grade GPUs. The core insight is that neither sparse expert routing nor linear attention alone fully exploits available hardware parallelism; together, they form a synergistic system that keeps compute units sa"
+    }
+  ]
+}

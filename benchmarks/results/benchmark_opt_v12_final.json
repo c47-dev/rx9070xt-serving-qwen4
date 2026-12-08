@@ -1,0 +1,85 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 2.9,
+      "prefill_tok_s": 3525.6,
+      "decode_tok_s": 82.34,
+      "total_s": 6,
+      "tide": {
+        "vram_hit_rate_pct": 80.97240418654309,
+        "skipped_weight_pct": 3.4,
+        "rescues_per_tok": 1988.11,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "No log archive can't be ignored, but nothing in it bears on the question of how Mixture-of-Experts models with hybrid linear and sparse attention achieve high throughput on consumer GPUs. The archive is telemetry from distributed storage subsystems: cache line eviction, NVMe queue saturation, and PCIe DMA arbitration metrics across a couple hundred nodes. That material is unrelated to the architecture question, so I'll answer the question directly.\n\n**MoE models with hybrid linear and sparse att"
+    },
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101898,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 26.1,
+      "prefill_tok_s": 3904.7,
+      "decode_tok_s": 89.02,
+      "total_s": 28.96,
+      "tide": {
+        "vram_hit_rate_pct": 83.77465302584595,
+        "skipped_weight_pct": 2.65,
+        "rescues_per_tok": 16548.63,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "# Mixture-of-Experts and Hybrid Attention on Consumer GPUs\n\nMixture-of-Experts (MoE) architectures paired with hybrid attention mechanisms represent a pragmatic approach to achieving high inference throughput on consumer-grade GPU hardware, where memory bandwidth and VRAM capacity impose hard constraints that differ sharply from datacenter deployments. The core insight is that sparsity and selective computation allow models to maintain large effective parameter counts without proportionally scal"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153213,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 40.28,
+      "prefill_tok_s": 3803.4,
+      "decode_tok_s": 89.32,
+      "total_s": 43.14,
+      "tide": {
+        "vram_hit_rate_pct": 82.75269287995751,
+        "skipped_weight_pct": 2.88,
+        "rescues_per_tok": 28388.39,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Although the provided log archive details low-level memory subsystem metrics such as transfer rates and residency hit ratios, the principles governing high-throughput inference for Mixture-of-Experts (MoE) models on consumer GPUs rely heavily on optimizing these exact bottlenecks. The primary advantage of hybrid architectures, which combine sparse attention with linear attention mechanisms, lies in their ability to decouple computational intensity from memory bandwidth limitations, a critical fa"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204328,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 55.37,
+      "prefill_tok_s": 3690.1,
+      "decode_tok_s": 89.2,
+      "total_s": 58.23,
+      "tide": {
+        "vram_hit_rate_pct": 81.01597059209779,
+        "skipped_weight_pct": 3.14,
+        "rescues_per_tok": 45441.25,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Mixture-of-Experts architectures paired with hybrid attention mechanisms have emerged as a practical approach for maximizing throughput on consumer-grade GPUs, where memory bandwidth and VRAM capacity impose hard constraints. The core insight is that MoE models activate only a subset of parameters per token, dramatically reducing the effective compute per forward pass while maintaining model capacity. When combined with hybrid attention—blending linear attention (which scales as O(n) rather than"
+    }
+  ]
+}

@@ -15,9 +15,22 @@ All benchmarks were executed with [`bench_context.mjs`](bench_context.mjs) (`256
 | Opt v10c Ultra-Lossless (`pin=0.08, t=0.12, decay=0.72`) | DFlash2 `len=6` | 3,518.9 | 48.92 | 3,517.6 | 52.62 | 3,440.2 | 45.60 | 2.81–3.26% | 0 | 100% Crisp | `benchmark_opt_v10_final.json` |
 | Opt v10c Balanced (`pin=0.10, t=0.14, decay=0.72`) | DFlash2 `len=6` | 3,594.1 | 66.01 | 3,563.9 | 66.25 | 3,484.6 | 51.98 | 3.05–3.38% | 0 | 100% Crisp | `benchmark_opt_v10c_decay072_full.json` |
 | Opt v10c + P4 Champion | **MTP `K=2`** | 3,461.2 | **78.97** | 3,414.7 | **73.91** | 3,336.1 | 64.71 | 3.28–3.55% | 0 | 100% Crisp | `benchmark_p4_mtp_k2_full.json` |
-| **Opt v11 Final (P0+P1+P2+P3+P4)** | **MTP `K=2`** | **3,861.4** | **77.09** | **3,808.7** | **62.55*** *(~74 EN)* | **3,709.4** | **70.81** | **2.91–3.26%** | **0** | **100% Crisp** | `benchmark_opt_v11_p0_p4_final.json` |
+| Opt v11 (P0+P1+P2+P3+P4) | **MTP `K=2`** | 3,861.4 | 77.09 | 3,808.7 | 62.55* *(~74 EN)* | 3,709.4 | 70.81 | 2.91–3.26% | 0 | 100% Crisp | `benchmark_opt_v11_p0_p4_final.json` |
+| **Opt v12 Champion (Strata-Inspired Decode)** | **MTP `K=2`** | **3,904.7** | **89.02** | **3,803.4** | **89.32** | **3,690.1** | **89.20** | **2.65–3.14%** | **0** | **100% Crisp** | `benchmark_opt_v12_final.json` |
 
-*\*Note: On the Opt v11 150K run the model switched mid-essay into Chinese prose (slightly lower speculative acceptance); English 150K runs sustain ~74 tok/s.*
+*\*Note: On the Opt v11 150K run the model switched mid-essay into Chinese prose (slightly lower speculative acceptance); Opt v12 holds **89.0–89.3 tok/s flat** across 100K, 150K, and 200K with 0 disk reads.*
+
+---
+
+## 1b. Cross-Engine Showdown: SmallTide Opt v12 vs Strata v0.1.76 (Same RX 9070 XT 16 GB + 32 GB RAM Box)
+
+| Engine & Config | OS / Quant | 10K (P / D) | 100K (P / D) | 150K (P / D) | 200K (P / D) | Disk Reads | Raw File |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| **SmallTide Opt v12 (This Repo)** 🏆 | Win 11 / NVFP4 | **3,525.6 / 82.34** | **3,904.7 / 89.02** | **3,803.4 / 89.32** | **3,690.1 / 89.20** | **0** | `benchmark_opt_v12_final.json` |
+| Strata v0.1.76 (262K Tuned, `MMQ=0`) | Win 11 / UD-Q4_K_XL | 805.4 / 66.92 | 869.3 / 78.59 | 860.7 / 76.55 | 864.0 / 77.84 | 0 | `bench_strata_262k_t06.json` |
+| Strata v0.1.76 (`STRATA_HIP_WMMA=1`) | Win 11 / UD-Q4_K_XL | 1,893.7 / 66.88 | — | — | — | 0 | `bench_strata_wmma_10k_t06.json` |
+| Strata v0.1.76 (Repo 512K Default) | Win 11 / UD-Q4_K_XL | *(16K)* 628.2 / 45.08 | *(162K)* 875.2 / 53.19 | *(244K)* 864.9 / 51.62 | — | 905 GB | `bench_strata_512k_t06.json` |
+| *Strata v0.1.74.1 Reference (AmadeoMartell)* | *Ubuntu ROCm 7.2.4 / UD-Q4_K_XL* | *(8–32K)* 4,126–4,317 / 95–98 | *(120K)* 4,304 / 92 | — | *(210K)* 4,064 / 88 | *0* | *External ref* |
 
 ---
 

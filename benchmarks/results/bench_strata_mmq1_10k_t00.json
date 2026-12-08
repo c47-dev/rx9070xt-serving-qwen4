@@ -1,0 +1,32 @@
+{
+  "model": "qwen4-35b-a3b-ud-q4_k_xl",
+  "temp": 0,
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10044,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 12.6,
+      "prefill_tok_s": 797.2,
+      "decode_tok_s": 73.09,
+      "total_s": 16.09,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 10044,
+        "prompt_ms": 12567.5,
+        "prompt_per_token_ms": 1.251,
+        "prompt_per_second": 799.2,
+        "predicted_n": 256,
+        "predicted_ms": 3507.1,
+        "predicted_per_token_ms": 13.7,
+        "predicted_per_second": 73,
+        "draft_n": 190,
+        "draft_n_accepted": 127
+      },
+      "preview": "Mixture-of-Experts architectures have become a compelling approach for maximizing throughput on consumer-grade GPUs, and their efficiency is amplified when combined with hybrid attention mechanisms that interleave linear and sparse attention patterns. The core idea rests on two complementary strategies: reducing the number of active parameters per forward pass and reducing the computational cost of the attention operation itself.\n\nIn a standard Mixture-of-Experts layer, a gating network routes e"
+    }
+  ]
+}

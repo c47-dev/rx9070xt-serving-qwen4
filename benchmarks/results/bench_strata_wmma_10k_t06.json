@@ -1,0 +1,32 @@
+{
+  "model": "qwen4-35b-a3b-ud-q4_k_xl",
+  "temp": 0.6,
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10044,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 5.3,
+      "prefill_tok_s": 1893.7,
+      "decode_tok_s": 66.88,
+      "total_s": 9.12,
+      "engine_timings": {
+        "cache_n": 0,
+        "prompt_n": 10044,
+        "prompt_ms": 5264.6,
+        "prompt_per_token_ms": 0.524,
+        "prompt_per_second": 1907.8,
+        "predicted_n": 256,
+        "predicted_ms": 3834.9,
+        "predicted_per_token_ms": 14.98,
+        "predicted_per_second": 66.8,
+        "draft_n": 192,
+        "draft_n_accepted": 120
+      },
+      "preview": "Mixture-of-Experts architectures have become a practical pathway to high-throughput inference on consumer-grade GPUs by fundamentally rethinking how computation is distributed across model capacity. The core idea is deceptively simple: instead of activating every parameter for every token, the model routes each input through a small subset of specialized feed-forward subnetworks—experts—chosen by a lightweight gating function. This sparsity means that even though total parameter count may be eno"
+    }
+  ]
+}
