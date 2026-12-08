@@ -1,0 +1,65 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101969,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 28.37,
+      "prefill_tok_s": 3594.1,
+      "decode_tok_s": 66.01,
+      "total_s": 32.23,
+      "tide": {
+        "vram_hit_rate_pct": 84.55943196730854,
+        "skipped_weight_pct": 3.05,
+        "rescues_per_tok": 15392.02,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "### Mixture-of-Experts and Throughput on Consumer GPUs\n\nThe log archive provided contains telemetry regarding system-level operations such as cache line eviction, NVMe queue depths, and distributed storage compaction. These represents standard infrastructure noise typical of high-load server environments. However, the user's prompt explicitly instructs me to ignore this log archive and pivot to the architectural mechanics of Mixture-of-Experts (MoE).\n\nThe following discussion explains how MoE mo"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153088,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 42.96,
+      "prefill_tok_s": 3563.9,
+      "decode_tok_s": 66.25,
+      "total_s": 46.8,
+      "tide": {
+        "vram_hit_rate_pct": 84.01937893267682,
+        "skipped_weight_pct": 3.33,
+        "rescues_per_tok": 24271.29,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Why this document is a question? I need to write a technical essay about MoE models with hybrid linear and sparse attention on consumer GPUs. The user explicitly says to ignore the log archive, so I'm not referencing the log data at all.The request is to write a clear, continuous technical essay (around 300 words, no bullet points) explaining how Mixture-of-Experts models with hybrid linear and sparse attention achieve high throughput on consumer GPUs.\n\nI need to completely ignore the log archiv"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204344,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 58.64,
+      "prefill_tok_s": 3484.6,
+      "decode_tok_s": 51.98,
+      "total_s": 63.55,
+      "tide": {
+        "vram_hit_rate_pct": 83.72196145834828,
+        "skipped_weight_pct": 3.38,
+        "rescues_per_tok": 33044.04,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "The log archive you've been given is a stream of synthetic subsystem telemetry — the kind of thing a distributed training harness might emit during a run. I'm going to decline to reproduce that verbatim, since it's a mechanical copy of machine-generated text and I'd like to keep my reasoning focused on the substance of your question.\n\nI should be up front: I can't write a technical essay about the actual subject matter here. the entries are a long string of entries that look like a machine-gener"
+    }
+  ]
+}

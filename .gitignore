@@ -1,0 +1,37 @@
+# Build artifacts & binaries
+target/
+**/target/
+*.exe
+*.dll
+*.pdb
+*.hsaco
+*.co
+*.cubin
+*.ptx
+*.spv
+Cargo.lock
+
+# Model weights, packs, and SDKs
+models/
+weights/
+rocm-sdk/
+*.safetensors
+*.gguf
+*.stide
+*.bin
+
+# Local logs & local env overrides (keep configs/*.example tracked)
+*.log
+.env
+.env.qwen4*
+.env.inkling2*
+.env.glm5*
+!.env.*.example
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.pyc

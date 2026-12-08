@@ -1,0 +1,54 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# Compiled HIP / CUDA / SPIR-V artifacts
+*.hsaco
+*.co
+*.cubin
+*.ptx
+*.spv
+
+# Model checkpoints & local packs
+*.safetensors
+*.gguf
+*.stide
+*.bin
+models/
+weights/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local configuration
+.env
+.env.monitor
+.env.headless
+
+# Benchmark outputs & generated one-shot artifacts
+results/
+dist/
+experiments/
+.env.rtx-pro-6000
+.env.rtx6000
+.env.rtx6000-noloop
+.env.cons
+.env.rtx-5090
+.env.cuda-24gb
+.env.cuda-16gb-headless
+.env.cuda-16gb-monitor
+.env.inkling2
+.env.inkling2.*
+.env.qwen4
+.env.qwen4.*
+.env.glm5*
+!.env.*.example

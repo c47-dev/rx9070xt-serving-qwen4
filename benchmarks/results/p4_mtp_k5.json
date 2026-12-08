@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.22,
+      "prefill_tok_s": 3179,
+      "decode_tok_s": 48.04,
+      "total_s": 8.53,
+      "tide": {
+        "vram_hit_rate_pct": 78.50932328276728,
+        "skipped_weight_pct": 5.03,
+        "rescues_per_tok": 2143.25,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Mixture-of-Experts (MoE) models have become a practical strategy for maximizing throughput on consumer GPUs by decoupling total model capacity from per-token compute. By employing a hybrid attention mechanism that fuses linear attention with sparse attention, these architectures further reduce the quadratic bottlenecks of standard transformers, enabling efficient scaling on memory-constrained consumer hardware.\n\nHere, the interplay between MoE sparsity and hybrid attention yields significant gai"
+    }
+  ]
+}

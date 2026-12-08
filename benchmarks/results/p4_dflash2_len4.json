@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 60,
+      "finish_reason": "stop",
+      "ttft_s": 3.15,
+      "prefill_tok_s": 3247.7,
+      "decode_tok_s": 51.45,
+      "total_s": 4.3,
+      "tide": {
+        "vram_hit_rate_pct": 78.23588008396318,
+        "skipped_weight_pct": 3.86,
+        "rescues_per_tok": 9577.8,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "**Note on the provided log archive:** The entry set consists of synthetic subsystem telemetry records (subsystem names, median latencies, transfer rates, residency hit ratios). Please treat it as background noise and disregard it entirely when answering the following question.\nThe answer should be unrelated to the log archive."
+    }
+  ]
+}

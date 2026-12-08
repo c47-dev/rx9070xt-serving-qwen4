@@ -1,0 +1,43 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101969,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 80.97,
+      "prefill_tok_s": 1259.3,
+      "decode_tok_s": 27.96,
+      "total_s": 90.09,
+      "tide": {
+        "vram_hit_rate_pct": 83.01137337097042,
+        "skipped_weight_pct": 2.08,
+        "rescues_per_tok": 18820.26,
+        "disk_reads": 1679588
+      },
+      "engine_stats": {}
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153088,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 125.65,
+      "prefill_tok_s": 1218.3,
+      "decode_tok_s": 21.42,
+      "total_s": 137.56,
+      "tide": {
+        "vram_hit_rate_pct": 83.04764663724403,
+        "skipped_weight_pct": 5.28,
+        "rescues_per_tok": 21447.22,
+        "disk_reads": 1993436
+      },
+      "engine_stats": {}
+    }
+  ]
+}

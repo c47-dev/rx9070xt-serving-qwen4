@@ -1,0 +1,24 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 8.08,
+      "prefill_tok_s": 1266,
+      "decode_tok_s": 34.59,
+      "total_s": 15.45,
+      "tide": {
+        "vram_hit_rate_pct": 87.88739124525978,
+        "skipped_weight_pct": 1.7,
+        "rescues_per_tok": 1366.45,
+        "disk_reads": 76762
+      },
+      "engine_stats": {}
+    }
+  ]
+}

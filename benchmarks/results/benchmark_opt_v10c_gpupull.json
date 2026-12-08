@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.11,
+      "prefill_tok_s": 3291.2,
+      "decode_tok_s": 28.31,
+      "total_s": 12.12,
+      "tide": {
+        "vram_hit_rate_pct": 76.80801578623806,
+        "skipped_weight_pct": 4.44,
+        "rescues_per_tok": 2447.21,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "**Mixture-of-Experts models with hybrid linear and sparse attention achieve high throughput on consumer GPUs by exploiting the natural alignment between sparse activation, selective computation, and the memory-bandwidth constraints that dominate inference on commodity hardware. Rather than forcing every token through every parameter, these architectures activate only a small fraction of total model weights per forward pass, dramatically reducing the arithmetic intensity required for generation w"
+    }
+  ]
+}

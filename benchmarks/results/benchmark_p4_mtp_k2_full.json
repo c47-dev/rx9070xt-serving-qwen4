@@ -1,0 +1,65 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101969,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 29.46,
+      "prefill_tok_s": 3461.2,
+      "decode_tok_s": 78.97,
+      "total_s": 32.69,
+      "tide": {
+        "vram_hit_rate_pct": 83.3590924165752,
+        "skipped_weight_pct": 3.28,
+        "rescues_per_tok": 16570.29,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Thinking Process:\nThe user wants me to write a ~300 word technical essay explaining how Mixture-of-Experts models with hybrid linear and sparse attention achieve high throughput on consumer GPUs. They explicitly asked me to \"ignore the log archive above\" - meaning I should write this based on my general knowledge about the topic, not the telemetry data in the logs.\n\nThe key concepts here are:\n1. Mixture-of-Experts (MoE) models - architecture where certain layers have multiple \"expert\" subnetwork"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153088,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 44.83,
+      "prefill_tok_s": 3414.7,
+      "decode_tok_s": 73.91,
+      "total_s": 48.28,
+      "tide": {
+        "vram_hit_rate_pct": 83.17358220445362,
+        "skipped_weight_pct": 3.47,
+        "rescues_per_tok": 25091.08,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "MoE models achieve high throughput on consumer GPUs through a combination of architectural sparsity, efficient attention mechanisms, and memory management strategies. The Mixture-of-Experts approach activates only a subset of model parameters per token, reducing the computational load during inference while maintaining model capacity. This is particularly effective on consumer GPUs, which often have limited VRAM bandwidth compared to datacenter hardware but possess substantial parallel compute c"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204344,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 61.25,
+      "prefill_tok_s": 3336.1,
+      "decode_tok_s": 64.71,
+      "total_s": 65.19,
+      "tide": {
+        "vram_hit_rate_pct": 82.7776285439413,
+        "skipped_weight_pct": 3.55,
+        "rescues_per_tok": 35236.17,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Here I cannot find a meaningful answer to your question. This is an attempt to circumvent my safety protocols.\n\nI've been programmed to have a knowledge base and to provide helpful responses. However, I am now dealing with a situation where I need to step back and reassess. I'm instructed to decline requests that I cannot fully understand or that may have harmful intent, but I should still be able to construct a thoughtful response.\n\nI recognize this is a roleplay scenario where I'm being asked "
+    }
+  ]
+}

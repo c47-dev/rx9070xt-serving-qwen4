@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.09,
+      "prefill_tok_s": 3315.8,
+      "decode_tok_s": 29.03,
+      "total_s": 11.87,
+      "tide": {
+        "vram_hit_rate_pct": 77.02367848516431,
+        "skipped_weight_pct": 4.32,
+        "rescues_per_tok": 2435.36,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "**Mixture-of-Experts models with hybrid linear and sparse attention achieve high throughput on consumer GPUs by leveraging selective parameter activation, reduced memory bandwidth contention, and efficient kernel scheduling to maximize hardware utilization. Unlike dense architectures that activate all parameters per token, MoE routes inputs through a gating network to only a subset of specialized expert networks. This sparsity drastically reduces the effective computation per token, allowing con"
+    }
+  ]
+}

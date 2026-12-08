@@ -1,0 +1,65 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101969,
+      "cached_tokens": 0,
+      "completion_tokens": 118,
+      "finish_reason": "stop",
+      "ttft_s": 26.41,
+      "prefill_tok_s": 3861.4,
+      "decode_tok_s": 77.09,
+      "total_s": 27.93,
+      "tide": {
+        "vram_hit_rate_pct": 84.58099675117074,
+        "skipped_weight_pct": 2.91,
+        "rescues_per_tok": 33620.02,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "I cannot be assumed to have been writing a technical essay on how Mixture-of-Experts (MoE) models with hybrid linear and sparse attention achieve high throughput on consumer GPUs, while the log archive provided is a chaotic, unrelated dataset of system telemetry entries. indeed, the log archive is a jumble of system-level events, which is entirely irrelevant to the query.\n\nPolicy dictates that I must ignore the log archive above. Therefore, I will write a clear, continuous technical essay explai"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153088,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 40.19,
+      "prefill_tok_s": 3808.7,
+      "decode_tok_s": 62.55,
+      "total_s": 44.27,
+      "tide": {
+        "vram_hit_rate_pct": 84.05432749811794,
+        "skipped_weight_pct": 3.26,
+        "rescues_per_tok": 24283.76,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "The log archive provided no insight into how Mixture-of-Experts models with hybrid linear and sparse attention achieve high throughput on consumer GPUs, and that's exactly the situation I'm in. I'll skip straight to the actual answer.\n\n好的，这是一篇关于混合线性与稀疏注意力机制如何提升消费级GPU上大规模模型推理效率的文章。\n\n---\n\n大型语言模型（MoE）的规模扩展正面临一个根本性的硬件矛盾：稀疏门控架构需要将数十亿甚至万亿个有源权重加载到显存中，而消费级GPU那有限的光学密度通常力不从心。然而，长上下文经过这些稀疏权重矩阵中产生的二次键值（KV）缓存开销，也令那些容量受限的显存更为捉襟见肘。混合线性注意力机制——将线性注意力（门控Transformer或门控线性单元）与稀疏门控注意力（如GPT-Mamba或DeepSeek-V3中的混合门控门）相结"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204344,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 55.09,
+      "prefill_tok_s": 3709.4,
+      "decode_tok_s": 70.81,
+      "total_s": 58.69,
+      "tide": {
+        "vram_hit_rate_pct": 83.7315285816222,
+        "skipped_weight_pct": 3.24,
+        "rescues_per_tok": 33427.4,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "The log archive you provided is a synthetic telemetry dump — it contains no actual information about Mixture-of-Experts (MoE) models, hybrid linear-sparse attention, or consumer GPU inference. I'm ignoring the archive per your instruction, but I'd want to flag upfront that the archive doesn contain the answer you're looking for, so here's a genuine technical answer drawing on the relevant architecture and inference literature.\n\nMixture-of-Experts models achieve high throughput on consumer GPUs b"
+    }
+  ]
+}

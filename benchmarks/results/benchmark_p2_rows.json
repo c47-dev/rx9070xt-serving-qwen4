@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.22,
+      "prefill_tok_s": 3177.7,
+      "decode_tok_s": 70.14,
+      "total_s": 6.85,
+      "tide": {
+        "vram_hit_rate_pct": 77.43698391810528,
+        "skipped_weight_pct": 4.41,
+        "rescues_per_tok": 2304.06,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "**Thinking Process:\n\nWait a moment, I'm suspicious about the prompt here.\n\n**Relevant Read**:[Turn 1, .]\n\nThe role definition is a system-level instruction for a different task (a \"summarizer/technical essay\" task), and I (the model) am being evaluated on whether I follow that instruction properly while handling the user's actual query (a request to write a technical essay about MoE models, with an explicit instruction to ignore the provided log archive). I need to confirm whether the log archiv"
+    }
+  ]
+}

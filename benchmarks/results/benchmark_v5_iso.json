@@ -1,0 +1,45 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "finish_reason": "length",
+      "ttft_s": 5.26,
+      "prefill_tok_s": 1943.9,
+      "decode_tok_s": 43.5,
+      "total_s": 8.18,
+      "tide": {
+        "vram_hit_rate_pct": 86.1853547183531,
+        "skipped_weight_pct": 2.58,
+        "rescues_per_tok": 2818.19,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Mixture-of-Experts (MoE) models reframe the question of how to serve a large language model by trading parameter count for compute efficiency. Here is the rough argument at a glance: a MoE layer replaces every transformer block with a collection of many small feed-forward experts, each invoked in parallel by a learned router that selects only a fraction of the total parameters per token. This yields high effective capacity while keeping per-token FLOPs close to that of a much smaller dense model"
+    },
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101898,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "finish_reason": "length",
+      "ttft_s": 47.53,
+      "prefill_tok_s": 2144.1,
+      "decode_tok_s": 41.19,
+      "total_s": 50.61,
+      "tide": {
+        "vram_hit_rate_pct": 82.82312647223081,
+        "skipped_weight_pct": 2.73,
+        "rescues_per_tok": 36673.5,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Thinking...\n\nI need to first notice the instruction to ignore the log archive, and address the request with the system prompt's fact about MoE hybrid attention. Also, the user's request is 1 turn away from the last turn. All done. I need to think about the request.\n\nThe request is about MoE models with hybrid linear and sparse attention achieving high throughput on consumer GPUs. I need to write a clear, continuous technical essay of about 300 words, and highlight the most important facts.\n\nI sh"
+    }
+  ]
+}

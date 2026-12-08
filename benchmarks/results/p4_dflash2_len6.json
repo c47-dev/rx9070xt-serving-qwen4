@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.05,
+      "prefill_tok_s": 3351.7,
+      "decode_tok_s": 53.88,
+      "total_s": 7.79,
+      "tide": {
+        "vram_hit_rate_pct": 76.25829854219424,
+        "skipped_weight_pct": 6.08,
+        "rescues_per_tok": 2306.25,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "## Mixture-of-Experts on Consumer GPUs: A Practical Guide\n\nConsumer GPUs have become a surprisingly capable platform for running Mixture-of-Experts (MoE) models with hybrid linear and sparse attention — a combination that, when properly engineered, unlocks throughput gains that punch well above the card's class. Here's how the pieces fit together.\n\n**Why MoE and Sparse Attention?**\n\nThe core idea is straightforward in principle: not every token needs every parameter, and not every attention head"
+    }
+  ]
+}

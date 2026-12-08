@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.16,
+      "prefill_tok_s": 3234.9,
+      "decode_tok_s": 27.21,
+      "total_s": 12.53,
+      "tide": {
+        "vram_hit_rate_pct": 76.34951650542602,
+        "skipped_weight_pct": 5.07,
+        "rescues_per_tok": 2448.27,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Mixture-of-Experts models combined with hybrid linear and sparse attention represent a paradigm shift in how consumer-grade GPUs handle large-scale inference, primarily by attacking the memory bandwidth bottleneck that has traditionally crippled consumer hardware. The core mechanism enabling this high throughput is the dynamic routing architecture inherent to MoE. rather than forcing a dense network to process every neuron for every token, these models activate only a small fraction of the total"
+    }
+  ]
+}

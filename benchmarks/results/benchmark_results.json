@@ -1,0 +1,85 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "1K",
+      "target_tokens": 1024,
+      "prompt_tokens": 1034,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 0.65,
+      "prefill_tok_s": 1578.8,
+      "decode_tok_s": 32.13,
+      "total_s": 8.59,
+      "tide": {
+        "vram_hit_rate_pct": 73.83419153380069,
+        "skipped_weight_pct": 3.54,
+        "rescues_per_tok": 329.33,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "The provided log archive is completely excluded. I've noted that you want to ignore the log archive, so I will ignore it.\n\n> # - 400-word technical essay on how Mixture-of-Experts models with hybrid linear and sparse attention achieve high throughput on consumer GPUs.\n>  Mixture-of-Experts (MoE) models have become a dominant architecture in modern deep learning, achieving state-of-the-art performance across numerous tasks. However, their practical deployment is often hindered by high memory band"
+    },
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10262,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 4.26,
+      "prefill_tok_s": 2410,
+      "decode_tok_s": 34.37,
+      "total_s": 11.68,
+      "tide": {
+        "vram_hit_rate_pct": 86.46999203590518,
+        "skipped_weight_pct": 2.35,
+        "rescues_per_tok": 1205.53,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "**Mixture-of-Experts (MoE) models paired with hybrid attention—combining linear and sparse attention mechanisms—represent one of the more practical approaches to running large models on consumer-grade hardware. They exploit the complementary strengths of their respective architectures to achieve high throughput within tight memory budgets.\n\nIn a hybrid attention design, linear attention layers operate on compressed key-value representations, reducing the quadratic cost of standard attention by m"
+    },
+    {
+      "label": "70K",
+      "target_tokens": 71680,
+      "prompt_tokens": 71296,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 29.93,
+      "prefill_tok_s": 2382,
+      "decode_tok_s": 31.48,
+      "total_s": 38.03,
+      "tide": {
+        "vram_hit_rate_pct": 85.3066126118067,
+        "skipped_weight_pct": 2.83,
+        "rescues_per_tok": 10391.41,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "# Essay\n\nMixture-of-Experts (MoE) models route each token through a small subset of experts rather than activating every parameter at full width, which makes the compute-to-memory ratio favorable while keeping the per-token FLOP count low. Attention is the dominant bottleneck in long-context inference, so this is a common observation: the quadratic cost of full self-attention grows with sequence length squared, and the KV cache grows linearly with context, which is why the memory footprint becom"
+    },
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 102020,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 41.84,
+      "prefill_tok_s": 2438.1,
+      "decode_tok_s": 43.64,
+      "total_s": 47.69,
+      "tide": {
+        "vram_hit_rate_pct": 86.68203974530378,
+        "skipped_weight_pct": 3.03,
+        "rescues_per_tok": 11154.89,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "The log archive is noise, not signal. The entries you submitted contain no coherent data, and I have no reason to follow up on the classification of the 1,639 entries you've described. Noting that you've done a word a, instead of another kind of thing, you should be describing. \"The 'is not a process you are to follow up on the classification of the 1,639 entries you've described. Noting that you've done a word a, instead of another kind of thing, you should be describing.\n\nThe log archive is no"
+    }
+  ]
+}

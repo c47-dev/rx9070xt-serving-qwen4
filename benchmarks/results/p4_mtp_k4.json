@@ -1,0 +1,25 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10230,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.16,
+      "prefill_tok_s": 3232.8,
+      "decode_tok_s": 50.69,
+      "total_s": 8.19,
+      "tide": {
+        "vram_hit_rate_pct": 78.87474200583182,
+        "skipped_weight_pct": 4.57,
+        "rescues_per_tok": 2140.81,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Mixture-of-Experts (MoE) models paired with hybrid linear and sparse attention achieve high throughput on consumer GPUs by aligning the sparse computational structure of modern MoE architectures with the memory and bandwidth constraints of commodity hardware. Specifically, the integration of hybrid attention mechanisms allows the model to utilize linear attention for long-sequence processing while employing sparse attention for localized feature extraction, effectively balancing the quadratic co"
+    }
+  ]
+}

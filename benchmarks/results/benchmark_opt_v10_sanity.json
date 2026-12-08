@@ -1,0 +1,45 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "1K",
+      "target_tokens": 1024,
+      "prompt_tokens": 1034,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 0.52,
+      "prefill_tok_s": 1990.4,
+      "decode_tok_s": 28.2,
+      "total_s": 9.56,
+      "tide": {
+        "vram_hit_rate_pct": 56.777329712620684,
+        "skipped_weight_pct": 14.49,
+        "rescues_per_tok": 568.41,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Mixture-of-Experts models achieve high throughput on consumer GPUs through a careful co-design of sparsity, attention mechanisms, and memory management that exploits the architectural characteristics of these devices. The fundamental principle is selective computation: only a fraction of the total parameters are activated per token, which means that even models with billions of parameters can fit within the memory constraints of consumer-grade hardware like the RTX 4090 or various AMD alternativ"
+    },
+    {
+      "label": "10K",
+      "target_tokens": 10240,
+      "prompt_tokens": 10262,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 3.41,
+      "prefill_tok_s": 3010.7,
+      "decode_tok_s": 33.38,
+      "total_s": 11.05,
+      "tide": {
+        "vram_hit_rate_pct": 75.72477666215956,
+        "skipped_weight_pct": 4.3,
+        "rescues_per_tok": 2223.98,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "**How Mixture-of-Experts Models with Hybrid Linear and Sparse Attention Achieve High Throughput on Consumer GPUs**\n\nMixture-of-Experts (MoE) architectures achieve high throughput on consumer GPUs by fundamentally rethinking how computational resources are allocated during inference. Rather than activating the entire massive parameter set of a dense model for every token, MoE employs a gating network that routes specific tokens to a sparse subset of \"expert\" sub-networks. This sparsity means that"
+    }
+  ]
+}

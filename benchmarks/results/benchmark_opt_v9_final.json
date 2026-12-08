@@ -1,0 +1,65 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101969,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 29.43,
+      "prefill_tok_s": 3464.9,
+      "decode_tok_s": 33.4,
+      "total_s": 37.06,
+      "tide": {
+        "vram_hit_rate_pct": 84.57577678952383,
+        "skipped_weight_pct": 2.9,
+        "rescues_per_tok": 15601.38,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "MoE architectures achieve high throughput on consumer GPUs by exploiting the sparsity of activation pathways to increase effective model capacity without proportionally increasing per-token compute. This efficiency relies on the dynamic routing mechanism inherent to MoE layers, where a gating network selects only a subset of \"experts\" for each input token. By activating only a fraction of the total parameters required during inference, the computational load and memory bandwidth requirements are"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153088,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 44.5,
+      "prefill_tok_s": 3440,
+      "decode_tok_s": 36.12,
+      "total_s": 51.56,
+      "tide": {
+        "vram_hit_rate_pct": 84.26331270773147,
+        "skipped_weight_pct": 3.11,
+        "rescues_per_tok": 23961.78,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Mixture-of-Experts (MoE) models paired with hybrid linear and sparse attention mechanisms represent one of the most effective strategies for maximizing throughput on consumer-grade GPUs. The key advantage lies in how these architectures exploit the specific hardware characteristics of consumer graphics cards, which typically possess high memory bandwidth but relatively constrained VRAM compared to enterprise accelerators.\n\nThe primary mechanism driving throughput gains is conditional computation"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204344,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 60.56,
+      "prefill_tok_s": 3374.2,
+      "decode_tok_s": 30.85,
+      "total_s": 68.83,
+      "tide": {
+        "vram_hit_rate_pct": 83.92385999075874,
+        "skipped_weight_pct": 3.19,
+        "rescues_per_tok": 33200.63,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "While the provided log archive presents a synthetic stream of telemetry entries concerning memory subsystems, PCIe arbitration, and kernel scheduling latency, it serves as a stark backdrop to the broader theoretical principles governing modern deep learning acceleration. The actual operational reality of deploying Mixture-of-Experts (MoE) models on consumer-grade graphics processing units relies on a sophisticated interplay between architectural sparsity and memory management strategies, specifi"
+    }
+  ]
+}

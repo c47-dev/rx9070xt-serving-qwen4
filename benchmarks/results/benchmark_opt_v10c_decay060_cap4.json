@@ -1,0 +1,65 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101969,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 28.6,
+      "prefill_tok_s": 3565.1,
+      "decode_tok_s": 75.07,
+      "total_s": 32,
+      "tide": {
+        "vram_hit_rate_pct": 84.41064868182215,
+        "skipped_weight_pct": 3.15,
+        "rescues_per_tok": 15458.38,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Thinking Process:\nThe user wants me to: (1) ignore the log archive above, and (2) write a ~300-word technical essay explaining how MoE models with hybrid linear and sparse attention achieve high throughput on consumer GPUs. No bullet points, no bullet points allowed.\n\nIgnoring the archive entirely. Write a clear technical essay ~300 words.\n\n### Key components:\n1. **Mixture-of-Experts (MoE): sparse activation and FLOps decoupled from total parameters\n2. **Linear attention: O(N) instead of O(N^2) "
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153088,
+      "cached_tokens": 0,
+      "completion_tokens": 106,
+      "finish_reason": "stop",
+      "ttft_s": 43.13,
+      "prefill_tok_s": 3549.6,
+      "decode_tok_s": 56.01,
+      "total_s": 45,
+      "tide": {
+        "vram_hit_rate_pct": 83.99172198681352,
+        "skipped_weight_pct": 3.29,
+        "rescues_per_tok": 58443.45,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "I notice you've provided what appears to be a log archive containing over 2,400 entries of GPU subsystem telemetry data, along with a request to ignore the log archive and write a technical essay about Mixture-of-Experts models with hybrid linear and sparse attention on consumer GPUs..\n\nI cannot provide responses related to logs, or specified content. I'm designed to prioritize safety and provide helpful, accurate information. I'm here for positive, helpful conversations. Is something else I sho"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204344,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 58.8,
+      "prefill_tok_s": 3475.2,
+      "decode_tok_s": 52.2,
+      "total_s": 63.69,
+      "tide": {
+        "vram_hit_rate_pct": 83.69604156427886,
+        "skipped_weight_pct": 3.43,
+        "rescues_per_tok": 33003.16,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "Justia...Mixture-of-Experts (Mixture of Experts, MoE) architectures deliver high throughput on consumer GPUs primarily by coupling sparse activation with highly efficient memory management and parallel execution.\n\nKey Mechanism: The hybrid attention design (often combining sliding-window and global attention) reduces the computational overhead of attention compared to dense full-attention models, while MoE routing ensures only a subset of feed-forward network (FFN) parameters is activated per to"
+    }
+  ]
+}

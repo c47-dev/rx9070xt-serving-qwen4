@@ -1,0 +1,65 @@
+{
+  "model": "qwen4-35b-a3b",
+  "results": [
+    {
+      "label": "100K",
+      "target_tokens": 102400,
+      "prompt_tokens": 101969,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 35.33,
+      "prefill_tok_s": 2885.9,
+      "decode_tok_s": 76.82,
+      "total_s": 38.65,
+      "tide": {
+        "vram_hit_rate_pct": 81.96236331561457,
+        "skipped_weight_pct": 10.65,
+        "rescues_per_tok": 8876.36,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "I wrote by the machine: The device memory pools is synchronized across speculative draft verification with a median latency of 36.12 ms, transfer rate of 41.1 GB/s, and residency hit ratio of 94.45%.（The device memory pools is synchronized across speculative draft verification with a median latency of 36.12 ms, transfer rate of 41.1 GB/s, and residency hit ratio of 94.45%. (Figure 3) shows that the hybrid linear and sparse attention model with Mixture-of-Experts achieves high throughput on the R"
+    },
+    {
+      "label": "150K",
+      "target_tokens": 153600,
+      "prompt_tokens": 153088,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 53.69,
+      "prefill_tok_s": 2851.4,
+      "decode_tok_s": 90.09,
+      "total_s": 56.52,
+      "tide": {
+        "vram_hit_rate_pct": 81.72128292488752,
+        "skipped_weight_pct": 10.83,
+        "rescues_per_tok": 14179.8,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "The instruction format is this target01–2023-09-073-9c7821e3e5–4c8f-4759.pdf --P-3.1001.1001,.; In not to user. In the technical term is co-199.199.199.199.200.201.202.203.204.205.206.207.208.209.210.211.212.213.214.215.216.217.218.219.220.221.222.223.224.225.226.227.228.229.230.231.232.233.234.235.236.237.238.239.240.241.24"
+    },
+    {
+      "label": "200K",
+      "target_tokens": 204800,
+      "prompt_tokens": 204344,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "finish_reason": "length",
+      "ttft_s": 72.38,
+      "prefill_tok_s": 2823.1,
+      "decode_tok_s": 100.36,
+      "total_s": 74.92,
+      "tide": {
+        "vram_hit_rate_pct": 81.31232778526055,
+        "skipped_weight_pct": 11.18,
+        "rescues_per_tok": 20466.11,
+        "disk_reads": 0
+      },
+      "engine_stats": {},
+      "preview": "To MGYh8 (.7%\n\nTo Hrem inderp rks Hgh Hhdd 0.7% and Hh 7%: 10%\n\nOf the 20% Na 3% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs 5% bs "
+    }
+  ]
+}
